@@ -1,9 +1,9 @@
 ---
-name: yw-ci-speedup
+name: actions-speedup
 description: Find out why GitHub Actions CI is slow and shorten the wait, with run data and a before/after comparison that shows nothing was tested less. Use when CI is too slow, PRs wait too long for checks, tests take forever on Actions, CI minutes are too high, or agents open more PRs than CI can keep up with. 中文：CI 太慢、Actions 提速、PR 等太久、缩短 CI 时间、测试跑太久、CI 跟不上 agent。Not for setting up CI from scratch, non-GitHub-Actions CI, security-only audits, or debugging one failed run.
 ---
 
-# CI speedup
+# Actions speedup
 
 Two passes, because each catches what the other misses. A **breadth pass** goes through a 16-item checklist of common CI waste, every item with a verdict. A **depth pass** starts from a script that reads the run history and the logs and lists leads. You then follow the slowest steps inside, to the test helper, build script, cache rule or unused switch where the time actually goes. Finally you show the speedup did not come from testing less. In evaluation, a checklist alone missed causes inside tests and build scripts, and depth alone missed cheap waste off the slowest chain.
 

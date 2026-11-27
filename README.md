@@ -1,4 +1,4 @@
-# yw-ci-speedup
+# actions-speedup
 
 An agent skill for Claude Code, Codex and other coding agents that makes GitHub Actions faster and proves nothing was tested less.
 
@@ -14,7 +14,7 @@ Every change is reported with its evidence, and with a before/after table that k
 ## Install
 
 ```bash
-npx skills add yuwen-cool/yw-ci-speedup
+npx skills add yuwen-cool/actions-speedup
 ```
 
 Or copy this folder into your agent's skills directory (`~/.claude/skills/` for Claude Code, `~/.codex/skills/` for Codex). Then ask: "Our CI is slow, find out why."

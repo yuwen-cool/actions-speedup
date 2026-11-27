@@ -1,4 +1,4 @@
-# yw-ci-speedup
+# actions-speedup
 
 一个让 Claude Code、Codex 这类编码 agent 给 GitHub Actions 提速的 Skill，并且能证明提速没有靠少测东西换来。
 
@@ -14,7 +14,7 @@
 ## 安装
 
 ```bash
-npx skills add yuwen-cool/yw-ci-speedup
+npx skills add yuwen-cool/actions-speedup
 ```
 
 也可以把整个文件夹复制到 agent 的 Skill 目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`），然后对它说“CI 太慢了，帮我看看”。
