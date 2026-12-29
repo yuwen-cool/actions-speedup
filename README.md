@@ -1,6 +1,12 @@
 # actions-speedup
 
-An agent skill for Claude Code, Codex and other coding agents that makes GitHub Actions faster and proves nothing was tested less.
+Find slow builds, tests, type checks and generators on a local machine or any CI. The original actions-speedup name still works. Start with local commands, logs or JUnit reports. A second machine and GitHub are optional.
+
+Measure first failure and final verification separately. Compare test inventories and build outputs, then challenge them with changed inputs and known faults. A 100× goal defines a time budget. Report only measured gains.
+
+To review unnecessary tests, brittle assertions or repeated work, follow [the value review](references/value.md). Use `speedup.py probe` on passing, faulty and behavior-preserving variants to see which checks respond. Shared failures alone cannot justify removing a test.
+
+See [local experiments and log formats](references/local.md). For GitHub Actions, use the following workflow.
 
 It works in two passes:
 
@@ -14,26 +20,28 @@ Every change is reported with its evidence, and with a before/after table that k
 ## Install
 
 ```bash
+# Remote install uses the published version
 npx skills add yuwen-cool/actions-speedup
 ```
 
 Or copy this folder into your agent's skills directory (`~/.claude/skills/` for Claude Code, `~/.codex/skills/` for Codex). Then ask: "Our CI is slow, find out why."
 
-Requirements: an authenticated `gh` CLI and Python 3.9+, standard library only.
+Requires Python 3.9+ standard library. Only live GitHub collectors require authenticated `gh`.
 
 ## What it runs
 
 | Script | Purpose |
 |---|---|
+| `speedup.py` | Analyze histories, capture a command, check inventories and compare paired experiments |
 | `ci_diagnose.py` | One command. Profiles run history, reads the logs of the slowest jobs in the two slowest workflows, scans workflow files, and prints numbered leads. Uses about 60–100 API calls and takes about a minute |
 | `ci_profile.py` | Profile only; `--branch` compares a change's branch with its base |
-| `test_times.py` | Per-test durations from CI logs; flags tests that take the same time on every run |
+| `test_times.py` | Per-test durations from plain logs, JUnit XML or Actions; flags tests that take the same time on every run |
 | `workflow_scan.py` | Static scan of workflow files for common waste |
 | `test_scripts.py` | Offline tests for the scripts above |
 
 Read-only by default: it does not run the repository's code or edit files until you agree, and asks before every write on GitHub.
 
-## How well it works
+## Original GitHub Actions evaluation
 
 Results come from blind tests on public repositories whose maintainers later merged a CI speedup PR. The agent got the repository and CI history from before the PR, without access to the PR, and its findings were scored against what the maintainers actually changed. See [evals/results.md](evals/results.md).
 

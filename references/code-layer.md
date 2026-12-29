@@ -44,11 +44,15 @@ Multiplying one call's cost by the number of calls gives total work; when work r
 
 Equivalent changes: hoisting loop invariants, removing a repeated pure call, generating once per run. They do not change what a test observes.
 
-Not equivalent: fewer wait rounds, shorter timeouts, sharing state that each test had to itself. These can stop a test from observing late behaviour or let state leak; treat them by the table in SKILL.md step 6.
+Shorter deadlines, fewer observation rounds and shared mutable state can hide late behavior or leak state. Use the [local experiment checks](local.md#pick-the-experiment-by-the-cost).
+
+For repeated polling, keep an end-to-end case at the real cadence. Where timing is incidental, advance only the simulated client's polling timer. Keep event conditions, overall deadlines and server behavior intact. Check whether extra polls trigger more work, retries or rate limits.
+
+Probe a simulated UI with a user-visible failure. In a disposable build, hide the submit control or mark its parent inert. Run the same test before and after optimization. Require a failure at the intended interaction and a pass after restoration. A scripted click can succeed on an unreachable element. Check layout and occlusion in a real browser when those are at risk.
 
 ## 4. Capabilities already written but unused
 
-Read the test script CI calls (`scripts/test.sh`, `Makefile`, `package.json` scripts), its comments and options: sharding supported but not passed by the workflow, ordering by last run's times without CI keeping the times file, parallelism designed in but ineffective at CI's core count. Enabling them still goes through the table in SKILL.md step 6; existing does not mean safe.
+Read the test script CI calls (`scripts/test.sh`, `Makefile`, `package.json` scripts), its comments and options: sharding supported but not passed by the workflow, ordering by last run's times without CI keeping the times file, parallelism designed in but ineffective at CI's core count. Verify each change with the [local experiment checks](local.md#pick-the-experiment-by-the-cost).
 
 ## 5. Local versus CI
 

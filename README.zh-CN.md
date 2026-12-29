@@ -1,6 +1,12 @@
 # actions-speedup
 
-一个让 Claude Code、Codex 这类编码 agent 给 GitHub Actions 提速的 Skill，并且能证明提速没有靠少测东西换来。
+在本地或任意 CI 上找出构建、测试、类型检查和代码生成慢在哪里。保留原有的 actions-speedup 名称。只用本地命令、日志或 JUnit 报告就能开始，无需 GitHub 或第二台机器。
+
+让 agent 用项目原有命令定位重复工作，分开量首次报错和完整验收。比较前后用例名称、次数、状态及构建产物，另外验证改输入和故意引入错误时能否发现问题。100 倍是用来倒推时间预算的目标，实际提速看配对实测。
+
+想判断哪些测试值得保留、哪些步骤可以少跑，见[检查价值与验证时机](references/value.md)。用 `speedup.py probe` 对比正常版本、已知错误和行为不变的改动。即使两条测试总在同一轮失败，也要核实各自保护的场景。
+
+详见 [本地实验和日志格式](references/local.md)。下面两遍检查专用于 GitHub Actions。
 
 它分两遍做：
 
@@ -14,26 +20,28 @@
 ## 安装
 
 ```bash
+# 远程安装仅包含已发布版本
 npx skills add yuwen-cool/actions-speedup
 ```
 
 也可以把整个文件夹复制到 agent 的 Skill 目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`），然后对它说“CI 太慢了，帮我看看”。
 
-需要：已登录的 `gh` CLI，以及 Python 3.9+，只用标准库。
+使用 Python 3.9+ 标准库。只有在线读取 GitHub Actions 的脚本需要已登录的 `gh`。
 
 ## 脚本
 
 | 脚本 | 作用 |
 |---|---|
+| `speedup.py` | 分析历史、测量单次命令、核对测试名单及产物、比较配对实验 |
 | `ci_diagnose.py` | 一条命令完成诊断：测量运行历史，读取最慢两条工作流里最慢几个 job 的日志，扫描 workflow 文件，输出编号的线索清单。大约 60–100 次 API 调用，一分钟左右 |
 | `ci_profile.py` | 只测量；加 `--branch` 可以比较改动分支和基准分支 |
-| `test_times.py` | 从 CI 日志里取逐个测试的耗时，标出每次耗时都几乎一样的测试 |
+| `test_times.py` | 从普通日志、JUnit XML 或 Actions 日志取逐个测试的耗时，标出每次耗时都几乎一样的测试 |
 | `workflow_scan.py` | 静态扫描 workflow 文件里的常见浪费 |
 | `test_scripts.py` | 上面几个脚本的离线测试 |
 
 默认只读：在你同意之前不执行仓库代码、不改文件；GitHub 上的每次写操作都会先问你。
 
-## 效果
+## 原 GitHub Actions 流程的评测
 
 数据来自对公开仓库的盲测。这些仓库后来都合并过 CI 提速 PR。测试时让 agent 拿到 PR 之前的代码和 CI 历史，看不到 PR 本身，再把它的发现和维护者的实际改动对照打分。详见 [evals/results.md](evals/results.md)。
 

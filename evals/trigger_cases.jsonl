@@ -5,6 +5,26 @@
 {"prompt": "帮我给这个新项目写一个 GitHub Actions 的 CI 配置", "expect": "no"}
 {"prompt": "这次 CI 挂了，帮我看看这个测试为什么失败", "expect": "no"}
 {"prompt": "审一下我们 workflow 有没有安全问题，比如 pull_request_target", "expect": "no"}
-{"prompt": "我们的 Jenkins 流水线太慢了怎么优化", "expect": "no", "holdout": true}
+{"prompt": "我们的 Jenkins 流水线太慢了怎么优化", "expect": "trigger", "holdout": true}
 {"prompt": "Our GitHub Actions takes 20 minutes per PR, can you figure out why and speed it up?", "expect": "trigger"}
 {"prompt": "Write a GitHub Actions workflow that runs pytest on every push", "expect": "no"}
+{"prompt": "这个项目每次只改一行都要重新打包两分钟，怎么优化", "expect": "trigger", "holdout": true}
+{"prompt": "本地 npm test 跑得太久了，怎么减少等待又能防止漏测", "expect": "trigger", "holdout": true}
+{"prompt": "Our Gradle build is slow on GitLab. Compare these JUnit reports", "expect": "trigger", "holdout": true}
+{"prompt": "Rust incremental builds take forever on my laptop", "expect": "trigger", "holdout": true}
+{"prompt": "每天查一遍天气", "expect": "no", "holdout": true}
+{"prompt": "帮我写一个登录单元测试", "expect": "no", "holdout": true}
+{"prompt": "Build the app and tell me if it compiles", "expect": "no", "holdout": true}
+{"prompt":"这些测试真的有必要吗？有的重构就红，用户出错又看不出来。","expect":"trigger","holdout":true}
+{"prompt":"Which integration checks duplicate unit tests, and which protect a separate contract?","expect":"trigger","holdout":true}
+{"prompt":"本地打包、生成代码、类型检查都重复跑，怎样决定哪些能复用？","expect":"trigger","holdout":true}
+{"prompt":"We only run affected modules during development. How can we check what this misses?","expect":"trigger","holdout":true}
+{"prompt":"帮我给新增的数据转换函数补上边界用例","expect":"no","holdout":true}
+{"prompt":"Review our product pricing and eliminate duplicate plans","expect":"no","holdout":true}
+{"prompt": "我也说不上哪慢，每次改完都要等好久才能知道对不对，帮我看看整个开发流程。", "expect": "trigger", "holdout": true}
+{"prompt": "构建本身就几秒，为什么前面总要排两分钟？", "expect": "trigger", "holdout": true}
+{"prompt": "本地保存文件就反复打包，帮我查下谁在触发。", "expect": "trigger", "holdout": true}
+{"prompt": "Agents keep queuing behind a long validation job while workers sit idle. Review scheduling.", "expect": "trigger", "holdout": true}
+{"prompt": "A failed rebuild followed by a green cache hit looks wrong. Can we trust this build?", "expect": "trigger", "holdout": true}
+{"prompt": "线上订单一直排队，帮我分析配送时间。", "expect": "no", "holdout": true}
+{"prompt": "帮我规划这周人员排班和会议。", "expect": "no", "holdout": true}
