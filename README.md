@@ -1,30 +1,28 @@
 # actions-speedup
 
-Find slow builds, tests, type checks and generators on a local machine or any CI. The original actions-speedup name still works. Start with local commands, logs or JUnit reports. A second machine and GitHub are optional.
-
-Measure first failure and final verification separately. Compare test inventories and build outputs, then challenge them with changed inputs and known faults. A 100× goal defines a time budget. Report only measured gains.
-
-To review unnecessary tests, brittle assertions or repeated work, follow [the value review](references/value.md). Use `speedup.py probe` on passing, faulty and behavior-preserving variants to see which checks respond. Shared failures alone cannot justify removing a test.
-
-See [local experiments and log formats](references/local.md). For GitHub Actions, use the following workflow.
-
-It works in two passes:
-
-- **Breadth pass:** a 16-item checklist of common CI waste, such as superseded runs left running, frozen caches, repeated work and Dockerfile layer order.
-- **Depth pass:** scripts read your run history and logs and list mechanical leads (long silent pauses, cache signals, per-test times). The agent follows them into test helpers and build scripts until it finds where the time goes.
-
-Every change is reported with its evidence, and with a before/after table that keeps the list of tests, the OS matrix and the required checks the same.
-
 [中文说明](README.zh-CN.md)
+
+A skill for Claude Code, Codex and other coding agents. Find out why a change takes so long to verify, speed up builds and tests, and check what the tests actually catch. Works locally or on any CI, with one machine or many.
+
+> Every edit takes ages to verify. Trace the whole workflow and show me which changes would save the most time without losing useful checks.
+
+## What it investigates
+
+- **Where the wait comes from.** Follow an edit through hooks, queues, builds, tests and packaging. Separate time to the first useful error from time to final verification.
+- **Which work repeats.** Trace duplicate builds, code generation, setup and retries. Check what depends on each output and whether a cache can return stale results.
+- **Which tests earn their cost.** Compare known faults with harmless edits to find missed regressions and brittle assertions. Two tests that fail together may protect different behavior.
+
+Start with [local commands and logs](references/local.md) or [a test value review](references/value.md). For [GitHub Actions](references/github-actions.md), the skill also inspects workflow history and runs a [16-point checklist](references/checklist.md).
+
+It checks test inventories, required jobs and build outputs before reporting a speedup. A 100× goal sets a time budget. Only measured gains count.
 
 ## Install
 
 ```bash
-# Remote install uses the published version
 npx skills add yuwen-cool/actions-speedup
 ```
 
-Or copy this folder into your agent's skills directory (`~/.claude/skills/` for Claude Code, `~/.codex/skills/` for Codex). Then ask: "Our CI is slow, find out why."
+Or copy this folder into your agent's skills directory (`~/.claude/skills/` for Claude Code, `~/.codex/skills/` for Codex).
 
 Requires Python 3.9+ standard library. Only live GitHub collectors require authenticated `gh`.
 
@@ -32,12 +30,12 @@ Requires Python 3.9+ standard library. Only live GitHub collectors require authe
 
 | Script | Purpose |
 |---|---|
-| `speedup.py` | Analyze histories, capture a command, check inventories and compare paired experiments |
-| `ci_diagnose.py` | One command. Profiles run history, reads the logs of the slowest jobs in the two slowest workflows, scans workflow files, and prints numbered leads. Uses about 60–100 API calls and takes about a minute |
+| `speedup.py` | Measure commands, compare outputs and use `probe` to review fault and control reports |
+| `ci_diagnose.py` | GitHub Actions only. Profiles run history, reads the logs of the slowest jobs in the two slowest workflows, scans workflow files, and prints numbered leads. Uses about 60–100 API calls and takes about a minute |
 | `ci_profile.py` | Profile only; `--branch` compares a change's branch with its base |
 | `test_times.py` | Per-test durations from plain logs, JUnit XML or Actions; flags tests that take the same time on every run |
 | `workflow_scan.py` | Static scan of workflow files for common waste |
-| `test_scripts.py` | Offline tests for the scripts above |
+| `test_scripts.py`, `test_speedup.py` | Offline tests for the scripts above |
 
 Read-only by default: it does not run the repository's code or edit files until you agree, and asks before every write on GitHub.
 
@@ -50,7 +48,7 @@ On six repositories scored against four approaches (21 ground-truth items):
 | | Score | API calls per audit |
 |---|---|---|
 | @HiTw93's 10-point CI prompt | 14.5 | agent's own |
-| **this skill** | 12 | ~60–100 |
+| **Original GitHub Actions version** | 12 | ~60–100 |
 | GitHub awesome-copilot `github-actions-efficiency` | 10.5 | agent's own |
 | StarSling `ci-speedup` | 8.5 | 580–1,744 |
 

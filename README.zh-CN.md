@@ -1,30 +1,28 @@
 # actions-speedup
 
-在本地或任意 CI 上找出构建、测试、类型检查和代码生成慢在哪里。保留原有的 actions-speedup 名称。只用本地命令、日志或 JUnit 报告就能开始，无需 GitHub 或第二台机器。
-
-让 agent 用项目原有命令定位重复工作，分开量首次报错和完整验收。比较前后用例名称、次数、状态及构建产物，另外验证改输入和故意引入错误时能否发现问题。100 倍是用来倒推时间预算的目标，实际提速看配对实测。
-
-想判断哪些测试值得保留、哪些步骤可以少跑，见[检查价值与验证时机](references/value.md)。用 `speedup.py probe` 对比正常版本、已知错误和行为不变的改动。即使两条测试总在同一轮失败，也要核实各自保护的场景。
-
-详见 [本地实验和日志格式](references/local.md)。下面两遍检查专用于 GitHub Actions。
-
-它分两遍做：
-
-- **广度：** 用 16 项检查单过一遍常见浪费，比如没取消旧运行、缓存冻结、重复工作、Dockerfile 层顺序。
-- **深度：** 用脚本读取运行历史和日志，机械地列出线索（日志里长时间没输出的停顿、缓存信号、逐个测试的耗时），然后一直追到测试辅助代码和构建脚本里，找到时间到底花在哪。
-
-每个改动都附证据，再给一张前后对比表，保证测试名单、系统矩阵和必需检查不变。
-
 [English](README.md)
+
+这是给 Claude Code、Codex 等编程助手用的技能。它能找出每次改完代码为什么要等这么久，帮你加快构建和测试，也能检查测试到底能发现哪些错误。单机、本地多机和各类 CI 都能用。
+
+> 我每次改完代码都要等很久才知道对不对。帮我查一下整个流程，看看哪些地方最值得改，别漏掉有用的检查。
+
+## 它会查什么
+
+- **时间花在哪儿。** 从保存代码一路查到排队、构建、测试和打包，分别算出多久能看到第一条有用的报错、多久能完成验收。
+- **哪些工作重复了。** 追查重复构建、代码生成、环境准备和失败重跑。核实谁在用产物，检查缓存会不会返回旧结果。
+- **测试有没有用。** 用已知错误检查漏测，用不影响行为的改动检查误报。两条测试同时失败，也可能各自保护了不同的行为。
+
+可以从[本地命令和日志](references/local.md)或[测试价值审查](references/value.md)开始。使用 [GitHub Actions](references/github-actions.md) 时，还会查工作流历史和 [16 项检查清单](references/checklist.md)。
+
+报告提速前会核对测试名单、必检任务和构建产物。100 倍目标可以用来倒推时间预算，实际提速以测量结果为准。
 
 ## 安装
 
 ```bash
-# 远程安装仅包含已发布版本
 npx skills add yuwen-cool/actions-speedup
 ```
 
-也可以把整个文件夹复制到 agent 的 Skill 目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`），然后对它说“CI 太慢了，帮我看看”。
+也可以把整个文件夹复制到 agent 的 Skill 目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`）。
 
 使用 Python 3.9+ 标准库。只有在线读取 GitHub Actions 的脚本需要已登录的 `gh`。
 
@@ -32,12 +30,12 @@ npx skills add yuwen-cool/actions-speedup
 
 | 脚本 | 作用 |
 |---|---|
-| `speedup.py` | 分析历史、测量单次命令、核对测试名单及产物、比较配对实验 |
-| `ci_diagnose.py` | 一条命令完成诊断：测量运行历史，读取最慢两条工作流里最慢几个 job 的日志，扫描 workflow 文件，输出编号的线索清单。大约 60–100 次 API 调用，一分钟左右 |
+| `speedup.py` | 分析历史、测量命令、核对名单和产物，用 `probe` 对比已知错误和无害改动的测试报告 |
+| `ci_diagnose.py` | 用于 GitHub Actions，测量运行历史，读取最慢两条工作流里最慢几个 job 的日志，扫描 workflow 文件，输出编号的线索清单。大约 60–100 次 API 调用，一分钟左右 |
 | `ci_profile.py` | 只测量；加 `--branch` 可以比较改动分支和基准分支 |
 | `test_times.py` | 从普通日志、JUnit XML 或 Actions 日志取逐个测试的耗时，标出每次耗时都几乎一样的测试 |
 | `workflow_scan.py` | 静态扫描 workflow 文件里的常见浪费 |
-| `test_scripts.py` | 上面几个脚本的离线测试 |
+| `test_scripts.py`, `test_speedup.py` | 上面几个脚本的离线测试 |
 
 默认只读：在你同意之前不执行仓库代码、不改文件；GitHub 上的每次写操作都会先问你。
 
@@ -50,7 +48,7 @@ npx skills add yuwen-cool/actions-speedup
 | | 得分 | 每次诊断的 API 调用 |
 |---|---|---|
 | @HiTw93 的 10 条 CI 提示词 | 14.5 | agent 自己调用 |
-| **本 Skill** | 12 | 约 60–100 |
+| **原 GitHub Actions 版** | 12 | 约 60–100 |
 | GitHub awesome-copilot `github-actions-efficiency` | 10.5 | agent 自己调用 |
 | StarSling `ci-speedup` | 8.5 | 580–1744 |
 
